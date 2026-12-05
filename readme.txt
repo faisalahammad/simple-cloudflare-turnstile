@@ -4,7 +4,7 @@ Tags: cloudflare,turnstile,captcha,protect,spam
 Donate link: https://www.elliotsowersby.com/donate/
 Requires at least: 4.7
 Tested up to: 7.1
-Stable Tag: 1.44.7
+Stable Tag: 1.44.8
 License: GPLv3 or later.
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -208,6 +208,11 @@ If you are still having issues, please post a <a href="https://wordpress.org/sup
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/simple-cloudflare-turnstile)
 
 == Changelog ==
+
+= Version 1.44.8 - 5th December 2026 =
+- Fix: Fixed the Turnstile widget sitting too far to the left on the wp-login.php page. The widget now resizes to fit the login form, so the old -15px left offset is no longer needed.
+- Security: Fixed an issue where the Turnstile check on the WooCommerce block checkout could be skipped by sending several checkout requests together in one WooCommerce Store API batch request. Each checkout in a batch is now checked separately.
+- Security: Improved the WooCommerce classic checkout check so that the order stays blocked if the check is run again after a failed Turnstile verification.
 
 = Version 1.44.7 - 21st November 2026 =
 - Fix: Fixed WP-Members profile updates failing with "Please verify that you are human" when the "WordPress Register" option is enabled. The Turnstile check now only runs on the WP-Members registration form.

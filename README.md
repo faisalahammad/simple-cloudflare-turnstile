@@ -394,7 +394,6 @@ The plugin attaches several of its own callbacks to `cfturnstile_after_field`, s
 | `10` | `cfturnstile_disable_button_styles` | Submit-button disabling |
 | `10` | `cfturnstile_force_render` | Queues explicit widget rendering |
 | `15` | `cfturnstile_always_br` | Spacing for always-on mode |
-| `20` | `cfturnstile_admin_styles` | Admin / AJAX context styles |
 
 </details>
 

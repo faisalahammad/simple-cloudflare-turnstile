@@ -417,9 +417,15 @@ if(get_option('cfturnstile_woo_checkout')) {
 	add_action('woocommerce_after_checkout_validation', 'cfturnstile_woo_checkout_check');
 	function cfturnstile_woo_checkout_check() {
 
-		// Prevent duplicate execution within a single request.
-		static $cfturnstile_wc_checkout_ran = false;
-		if ( $cfturnstile_wc_checkout_ran ) {
+		// Only verify once per request, but a repeat call after a failure keeps the order blocked.
+		static $cfturnstile_wc_checkout_passed = null;
+		if ( true === $cfturnstile_wc_checkout_passed ) {
+			return;
+		}
+		if ( false === $cfturnstile_wc_checkout_passed ) {
+			if ( ! wc_has_notice( cfturnstile_failed_message(), 'error' ) ) {
+				wc_add_notice( cfturnstile_failed_message(), 'error' );
+			}
 			return;
 		}
 
@@ -448,25 +454,27 @@ if(get_option('cfturnstile_woo_checkout')) {
 		if( !$skip && (!$guest || ( $guest && !is_user_logged_in() )) ) {
 			// If this token already passed verification, skip re-check.
 			if ( cfturnstile_get_verified( 'cfturnstile_checkout_checked' ) ) {
-				$cfturnstile_wc_checkout_ran = true;
+				$cfturnstile_wc_checkout_passed = true;
 				return;
 			}
 			$check = cfturnstile_check('', 'woocommerce-checkout');
 			$success = $check['success'];
 			if($success != true) {
+				$cfturnstile_wc_checkout_passed = false;
 				wc_add_notice( cfturnstile_failed_message(), 'error');
 			} else {
+				$cfturnstile_wc_checkout_passed = true;
 				cfturnstile_set_verified( 'cfturnstile_checkout_checked', '', 120 );
 				add_action( 'shutdown', 'cfturnstile_woo_checkout_shutdown_clear' );
 			}
-			$cfturnstile_wc_checkout_ran = true;
 		}
 	}
 	add_action('woocommerce_store_api_checkout_update_order_from_request', 'cfturnstile_woo_checkout_block_check', 10, 2);
 	function cfturnstile_woo_checkout_block_check($order, $request) {
-		// Prevent duplicate execution within a single request.
-		static $cfturnstile_wc_block_checkout_ran = false;
-		if ( $cfturnstile_wc_block_checkout_ran ) {
+		// Skip a repeat call for the same checkout once it has passed. Keyed to the request object,
+		// as a Store API batch (/wc/store/v1/batch) runs several checkouts in one PHP request.
+		static $cfturnstile_wc_block_checkout_passed = null;
+		if ( $cfturnstile_wc_block_checkout_passed === $request ) {
 			return;
 		}
 
@@ -522,7 +530,7 @@ if(get_option('cfturnstile_woo_checkout')) {
 				if ( empty( $token ) ) {
 					// Whitelisted visitors and the failsafe get no widget, so no token either
 					if ( cfturnstile_woo_block_checkout_without_token( $extensions ) ) {
-						$cfturnstile_wc_block_checkout_ran = true;
+						$cfturnstile_wc_block_checkout_passed = $request;
 						return;
 					}
 					throw new \Exception( cfturnstile_failed_message() );
@@ -535,16 +543,16 @@ if(get_option('cfturnstile_woo_checkout')) {
 
 				// If this token already passed verification in this session, skip re-check.
 				if ( cfturnstile_get_verified( $cfturnstile_block_checkout_key, $token ) ) {
-					$cfturnstile_wc_block_checkout_ran = true;
+					$cfturnstile_wc_block_checkout_passed = $request;
 					return;
 				}
 
 				$check = cfturnstile_check( $token, 'woocommerce-checkout' );
 				$success = $check['success'];
-				$cfturnstile_wc_block_checkout_ran = true;
 				if($success != true) {
 					throw new \Exception( cfturnstile_failed_message() );
 				} else {
+					$cfturnstile_wc_block_checkout_passed = $request;
 					cfturnstile_set_verified( $cfturnstile_block_checkout_key, $token, 120 );
 					add_action( 'shutdown', 'cfturnstile_woo_block_checkout_shutdown_clear' );
 				}

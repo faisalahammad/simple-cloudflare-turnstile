@@ -112,31 +112,6 @@ function cfturnstile_always_br($unique_id) {
 }
 
 /**
- * Extra Styles on wp-login.php
- *
- * The login form box is 270px wide inside its padding, so the 300px widget is pulled left to sit
- * centred. Only on wp-login.php (including custom login URLs, which load it): anywhere else, such
- * as a theme's login modal on a shop or archive page, the offset pushes the widget out of line.
- *
- * @return bool
- */
-add_action('cfturnstile_after_field', 'cfturnstile_admin_styles', 20, 1);
-function cfturnstile_admin_styles($unique_id) {
-	if(defined('DOING_AJAX') || is_admin()) {
-		return;
-	}
-	// The compact widget is 150px wide and already fits.
-	if ( 'compact' === get_option('cfturnstile_size') ) {
-		return;
-	}
-	if ( did_action('login_init') || strpos($_SERVER['PHP_SELF'], 'wp-login.php') !== false ) {
-		?>
-		<style>#cf-turnstile<?php echo esc_html($unique_id); ?> { margin-left: -15px; }</style>
-		<?php
-	}
-}
-
-/**
  * Show custom failed message after Turnstile if failed
  *
  * @return bool
