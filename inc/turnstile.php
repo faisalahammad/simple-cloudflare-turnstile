@@ -152,10 +152,6 @@ function cfturnstile_failed_text($unique_id) {
 add_action("cfturnstile_after_field", "cfturnstile_force_render", 10, 1);
 function cfturnstile_force_render($unique_id = '') {
 	$unique_id = sanitize_text_field($unique_id);
-	// On a block based checkout the checkout widget is rendered by woocommerce.js, which also
-	// wires it to the wc/store/checkout data store. Skip only that one widget - anything else
-	// on the same page (a comment form, a shortcode) still needs rendering here, because the
-	// API is loaded in explicit mode and nothing else would ever render it.
 	if ( '-woo-checkout' === $unique_id && function_exists('cfturnstile_is_block_based_checkout') && cfturnstile_is_block_based_checkout() ) {
 		return;
 	}

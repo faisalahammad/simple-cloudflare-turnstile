@@ -219,6 +219,10 @@ function cfturnstile_settings_list($all = false) {
             'cfturnstile_um_register',
             'cfturnstile_um_password',
         ),
+        'tutor/tutor.php' => array(
+            'cfturnstile_tutor_login',
+            'cfturnstile_tutor_register',
+        ),
         'memberpress/memberpress.php' => array(
             'cfturnstile_mepr_login',
             'cfturnstile_mepr_register',

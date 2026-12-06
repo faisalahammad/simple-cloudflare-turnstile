@@ -92,6 +92,7 @@ Turnstile is Cloudflare's free, privacy-preserving CAPTCHA alternative. This plu
 | WPForms | [`inc/integrations/forms/wpforms.php`](inc/integrations/forms/wpforms.php) |
 | MemberPress | [`inc/integrations/membership/memberpress.php`](inc/integrations/membership/memberpress.php) |
 | Simple Membership | [`inc/integrations/membership/simple-membership.php`](inc/integrations/membership/simple-membership.php) |
+| Tutor LMS | [`inc/integrations/membership/tutor-lms.php`](inc/integrations/membership/tutor-lms.php) |
 | Ultimate Member | [`inc/integrations/membership/ultimate-member.php`](inc/integrations/membership/ultimate-member.php) |
 | WP-Members | [`inc/integrations/membership/wp-members.php`](inc/integrations/membership/wp-members.php) |
 | WP User Manager | [`inc/integrations/membership/wp-user-manager.php`](inc/integrations/membership/wp-user-manager.php) |
@@ -213,7 +214,7 @@ add_filter( 'cfturnstile_whitelisted', function ( $whitelisted ) {
 |---|---|---|---|
 | `$skip` | `bool` | `false` | Must return **exactly** `true` (strict `===` comparison). |
 
-The WordPress login check hooks `authenticate` globally, which means it also fires for login forms owned by other plugins. Bundled integrations (WooCommerce, Ultimate Member, Simple Membership, FluentAuth, Wordfence, Sunshine) use this filter so their own form isn't verified twice — the second check would fail, because the single-use token has already been spent.
+The WordPress login check hooks `authenticate` globally, which means it also fires for login forms owned by other plugins. Bundled integrations (WooCommerce, Ultimate Member, Simple Membership, FluentAuth, Wordfence, Sunshine, Tutor LMS) use this filter so their own form isn't verified twice — the second check would fail, because the single-use token has already been spent.
 
 Use it when you render your own login form and call `cfturnstile_check()` yourself.
 

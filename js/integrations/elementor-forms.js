@@ -57,6 +57,35 @@ function cfturnstile_elementor_widget_is_live(widget) {
   }
 }
 
+/**
+ * Run fn once the widget container is shown on the page.
+ *
+ * Turnstile can't run inside a hidden (display: none) container: it fails with error 600010
+ * and keeps retrying. A form hidden by CSS (e.g. a mobile only copy of a form, or a hidden tab)
+ * is rendered once it becomes visible instead, for example after the window is resized.
+ */
+function cfturnstile_elementor_when_shown(el, fn) {
+  var run = function() {
+    // Skip if the container was rendered meanwhile (e.g. by the popup show handler) or removed.
+    if (!el.isConnected || el.firstElementChild || cfturnstile_elementor_widget_is_live(el)) return;
+    fn();
+  };
+  if (el.getClientRects().length > 0 || !window.IntersectionObserver) {
+    run();
+    return;
+  }
+  var io = new IntersectionObserver(function(entries) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].isIntersecting) {
+        io.disconnect();
+        run();
+        return;
+      }
+    }
+  }, { rootMargin: '9999px' });
+  io.observe(el);
+}
+
 function cfturnstile_init_elementor_forms() {
   var settings = window.cfturnstileElementorSettings || {};
   var sitekey = settings.sitekey || '';
@@ -142,27 +171,26 @@ function cfturnstile_init_elementor_forms() {
         submitButton.parentNode.insertBefore(turnstileDiv, submitButton);
       }
       
-      turnstile.render('#cf-turnstile-elementor-fallback-' + index, {
-        sitekey: sitekey,
-        theme: settings.theme || 'auto',
-        size: widgetSize,
-        appearance: settings.appearance || 'always',
-        action: 'elementor-form',
-        callback: function(token) {
-          // Re-enable submit button when Turnstile is complete
-          if (disableSubmit && submitButton) {
-            cfturnstile_elementor_set_submit(submitButton, true);
+      cfturnstile_elementor_when_shown(turnstileDiv, function() {
+        turnstile.render(turnstileDiv, {
+          sitekey: sitekey,
+          theme: settings.theme || 'auto',
+          size: widgetSize,
+          appearance: settings.appearance || 'always',
+          action: 'elementor-form',
+          callback: function() {
+            // Re-enable this form's submit button when Turnstile is complete
+            if (disableSubmit && submitButton) {
+              cfturnstile_elementor_set_submit(submitButton, true);
+            }
+          },
+          'error-callback': function() {
+            if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
+          },
+          'expired-callback': function() {
+            if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
           }
-          if (typeof turnstileElementorCallback === 'function') {
-            turnstileElementorCallback(token);
-          }
-        },
-        'error-callback': function() {
-          if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
-        },
-        'expired-callback': function() {
-          if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
-        }
+        });
       });
 
       if (labelEl && labelEl.classList.contains('cfturnstile-widget-label-interaction') && typeof window.cfturnstileInitInteractionLabels === 'function') {
@@ -239,11 +267,8 @@ function cfturnstile_elementor_rerender(form) {
     size: settings.size || 'normal',
     appearance: settings.appearance || 'always',
     action: 'elementor-form',
-    callback: function(token) {
+    callback: function() {
       if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, true); }
-      if (typeof turnstileElementorCallback === 'function') {
-        turnstileElementorCallback(token);
-      }
     },
     'error-callback': function() {
       if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
@@ -327,12 +352,9 @@ function cfturnstile_elementor_popup_show(event, id, instance) {
         sitekey: cfturnstileElementorSettings.sitekey,
         appearance: cfturnstileElementorSettings.appearance || 'always',
         action: 'elementor-form',
-        callback: function(token) {
-          // Re-enable submit button when Turnstile is complete
+        callback: function() {
+          // Re-enable this form's submit button when Turnstile is complete
           if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, true); }
-          if (typeof turnstileElementorCallback === 'function') {
-            turnstileElementorCallback(token);
-          }
         },
         'error-callback': function() {
           if (disableSubmit && submitButton) { cfturnstile_elementor_set_submit(submitButton, false); }
@@ -410,11 +432,8 @@ function cfturnstile_atomic_render_options(form) {
     size: settings.size || 'normal',
     appearance: settings.appearance || 'always',
     action: 'elementor-atomic-form',
-    callback: function(token) {
+    callback: function() {
       if (disableSubmit) { cfturnstile_elementor_set_submit(submitButton, true); }
-      if (typeof turnstileElementorCallback === 'function') {
-        turnstileElementorCallback(token);
-      }
     },
     'error-callback': function() {
       if (disableSubmit) { cfturnstile_elementor_set_submit(submitButton, false); }
@@ -513,7 +532,9 @@ function cfturnstile_init_elementor_atomic_forms() {
 
     cfturnstile_atomic_insert(form, wrap, position, submitButton);
 
-    turnstile.render(turnstileDiv, cfturnstile_atomic_render_options(form));
+    cfturnstile_elementor_when_shown(turnstileDiv, function() {
+      turnstile.render(turnstileDiv, cfturnstile_atomic_render_options(form));
+    });
 
     if (settings.labelEnable && (settings.appearance || 'always') === 'interaction-only' && typeof window.cfturnstileInitInteractionLabels === 'function') {
       window.cfturnstileInitInteractionLabels();

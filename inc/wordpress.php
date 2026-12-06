@@ -220,10 +220,20 @@ if(get_option('cfturnstile_register')) {
 		}
 
 		if(is_user_logged_in() && current_user_can('manage_options')) { return $errors; } // Skip Logged In Admins
-
-		$check = cfturnstile_check('', 'wordpress-register');
-		$success = $check['success'];
-		if($success != true) {
+		
+		static $results = array();
+		$token = isset( $_POST['cf-turnstile-response'] ) && is_scalar( $_POST['cf-turnstile-response'] ) ? (string) wp_unslash( $_POST['cf-turnstile-response'] ) : '';
+		$cache_key = '' !== $token ? md5( $token . '|' . $sanitized_user_login . '|' . $user_email ) : '';
+		if ( '' !== $cache_key && isset( $results[ $cache_key ] ) ) {
+			$success = $results[ $cache_key ];
+		} else {
+			$check = cfturnstile_check('', 'wordpress-register');
+			$success = ! empty( $check['success'] );
+			if ( '' !== $cache_key ) {
+				$results[ $cache_key ] = $success;
+			}
+		}
+		if($success != true && ! ( is_wp_error( $errors ) && $errors->get_error_messages( 'cfturnstile_error' ) ) ) {
 			$errors->add( 'cfturnstile_error', sprintf('<strong>%s</strong>: %s',__( 'ERROR', 'simple-cloudflare-turnstile' ), cfturnstile_failed_message() ) );
 		}
 		return $errors;

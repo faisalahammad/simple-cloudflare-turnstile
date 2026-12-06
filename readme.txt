@@ -65,6 +65,7 @@ You can currently enable Turnstile on the following forms:
 * wpDiscuz Comments Form
 * CheckoutWC & Flux Checkout
 * Sunshine Photo Cart
+* Tutor LMS Login & Registration Forms
 
 This plugin is also compatible with WordPress Multisite, and most two-factor authentication (2FA) plugins.
 
@@ -139,7 +140,7 @@ If you would like to support the continued development and support of this plugi
 
 For more detailed instructions, please see our <a href="https://relywp.com/blog/how-to-add-cloudflare-turnstile-to-wordpress/?utm_campaign=simple-turnstile-plugin&utm_source=wordpress-org&utm_medium=readme-guide" target="_blank">setup guide</a>.
 
-https://www.youtube.com/watch?v=Yn8X_GsTFnU
+https://www.youtube.com/watch?v=Ua9arkcoyEw
 
 == Screenshots ==
 
@@ -208,6 +209,16 @@ If you are still having issues, please post a <a href="https://wordpress.org/sup
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/simple-cloudflare-turnstile)
 
 == Changelog ==
+
+= Version 1.44.9 =
+- New: Added a Tutor LMS integration. The Tutor LMS Pro social login (e.g. "Continue with Google") no longer fails the "WordPress Login" check, and new "Tutor LMS Login" and "Tutor LMS Register" options protect the Tutor LMS forms when the WordPress options are set to only enable on wp-login.php.
+- Tweak: The Ultimate Member login form is now always protected while the "WordPress Login" option is enabled (unless it is set to only enable on wp-login.php). Before, UM logins failed if the "UM Login Form" option was off, as the form had no widget.
+- Tweak: When the Turnstile check fails on the Ultimate Member login form, UM now shows "Please verify that you are human" instead of "Password is incorrect".
+- Tweak: Forminator forms now show "Please verify that you are human" when the Turnstile check fails, instead of Forminator's general "Your form is not valid" message.
+- Fix: Fixed the WooCommerce login form showing "Please verify that you are human" after one wrong password when Wordfence Login Security is active. The widget is now reset after a failed Wordfence login request.
+- Fix: Fixed the Turnstile widget on Elementor forms (including Atomic forms) loading inside hidden containers, such as a mobile-only copy of a form, which caused error 600010 and could leave the visible form's submit button disabled. The widget now loads once the form is shown.
+- Fix: Fixed a solved widget on one classic Elementor form re-enabling the submit button on every Elementor form on the page.
+- Fix: Fixed WordPress registration failing with "timeout-or-duplicate" when another plugin runs the registration checks a second time in the same request.
 
 = Version 1.44.8 - 5th December 2026 =
 - Fix: Fixed the Turnstile widget sitting too far to the left on the wp-login.php page. The widget now resizes to fit the login form, so the old -15px left offset is no longer needed.

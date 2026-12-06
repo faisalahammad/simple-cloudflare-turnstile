@@ -197,12 +197,23 @@ if(get_option('cfturnstile_forminator')) {
             $success = (is_array($check) && isset($check['success'])) ? $check['success'] : false;
             if($success != true) {
                 $submit_errors[]['submit'] = cfturnstile_failed_message();
+                $GLOBALS['cfturnstile_forminator_failed'][ (int) $form_id ] = true;
             } elseif ($token !== '') {
                 $verified_tokens[$memo_key] = true;
                 cfturnstile_set_verified($verified_key, $token, $verified_ttl);
             }
         }
         return $submit_errors;
+	}
+
+	// Forminator only shows its general "Your form is not valid" message for errors that don't belong to
+	// a field, so show the Turnstile message instead when the Turnstile check failed for this form.
+	add_filter('forminator_custom_form_invalid_form_message', 'cfturnstile_forminator_invalid_message', 10, 2);
+	function cfturnstile_forminator_invalid_message($message, $form_id) {
+		if ( ! empty( $GLOBALS['cfturnstile_forminator_failed'][ (int) $form_id ] ) ) {
+			return wp_strip_all_tags( cfturnstile_failed_message() );
+		}
+		return $message;
 	}
 
 }

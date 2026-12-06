@@ -3,8 +3,22 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/**
+ * Whether Turnstile protects the Ultimate Member login form.
+ * Always on while "WordPress Login" covers every login form (not wp-login.php only),
+ * as UM checks the password through the "authenticate" filter and would otherwise fail the WP login check.
+ *
+ * @return bool
+ */
+function cfturnstile_um_login_enabled() {
+  if ( get_option( 'cfturnstile_um_login' ) ) {
+    return true;
+  }
+  return get_option( 'cfturnstile_login' ) && ! get_option( 'cfturnstile_login_only', 0 );
+}
+
 // Get turnstile field: Ultimate Member
-if(get_option('cfturnstile_um_login')) { add_action('um_after_login_fields','cfturnstile_field_um_login'); }
+if(cfturnstile_um_login_enabled()) { add_action('um_after_login_fields','cfturnstile_field_um_login'); }
 if(get_option('cfturnstile_um_register')) { add_action('um_after_register_fields','cfturnstile_field_um_register'); }
 if(get_option('cfturnstile_um_password')) { add_action('um_after_password_reset_fields','cfturnstile_field_um_password'); }
 function cfturnstile_field_um_login() { cfturnstile_field_show('#um-submit-btn', 'turnstileUMCallback', 'ultimate-member', '-um-login'); }
@@ -12,7 +26,7 @@ function cfturnstile_field_um_register() { cfturnstile_field_show('#um-submit-bt
 function cfturnstile_field_um_password() { cfturnstile_field_show('#um-submit-btn', 'turnstileUMCallback', 'ultimate-member', '-um-password'); }
 
 // Ultimate Member Check
-if(get_option('cfturnstile_um_login')) { add_action( 'um_submit_form_errors_hook_login', 'cfturnstile_um_check', 5, 2 ); }
+if(cfturnstile_um_login_enabled()) { add_action( 'um_submit_form_errors_hook_login', 'cfturnstile_um_check', 5, 2 ); }
 if(get_option('cfturnstile_um_register')) { add_action( 'um_submit_form_errors_hook__registration', 'cfturnstile_um_check', 20, 2 ); }
 if(get_option('cfturnstile_um_password')) { add_action( 'um_reset_password_errors_hook', 'cfturnstile_um_check', 20, 2 ); }
 function cfturnstile_um_check( $args, $form_data = array() ) {
@@ -103,12 +117,20 @@ function cfturnstile_um_skip_wp_login_check( $skip ) {
     return $skip;
   }
 
-  if ( ! empty( $GLOBALS['cfturnstile_um_login_verified'] ) && get_option( 'cfturnstile_um_login' ) && doing_action( 'um_submit_form_errors_hook_login' ) ) {
+  if ( ! empty( $GLOBALS['cfturnstile_um_login_verified'] ) && cfturnstile_um_login_enabled() && doing_action( 'um_submit_form_errors_hook_login' ) ) {
     unset( $GLOBALS['cfturnstile_um_login_verified'] );
     return true;
   }
 
   return $skip;
+}
+
+// Show the Turnstile error from the WP login check as it is, instead of UM's "Password is incorrect" message.
+add_filter( 'um_custom_authenticate_error_codes', 'cfturnstile_um_authenticate_error_codes' );
+function cfturnstile_um_authenticate_error_codes( $codes ) {
+  $codes   = is_array( $codes ) ? $codes : array();
+  $codes[] = 'cfturnstile_error';
+  return $codes;
 }
 
 // Get Error Message

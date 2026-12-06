@@ -245,4 +245,47 @@ document.addEventListener('DOMContentLoaded', function() {
       self.disabled = false;
     }, 1500);
   });
+});/* Locked integration checkboxes (e.g. UM Login, Sunshine Login, Tutor LMS) */
+/* Always on while the WordPress option they depend on covers every form (not wp-login.php only).
+   A disabled checkbox isn't submitted, so its hidden "_keep" input posts the option's own setting while it is locked. */
+document.addEventListener("DOMContentLoaded", function() {
+  var locked = document.querySelectorAll('input[type="checkbox"][data-sct-forced-by]');
+  if (!locked.length) {
+    return;
+  }
+  function isChecked(name) {
+    var input = name ? document.querySelector('input[type="checkbox"][name="' + name + '"]') : null;
+    return !!(input && input.checked);
+  }
+  var rows = Array.prototype.map.call(locked, function(checkbox) {
+    return {
+      checkbox: checkbox,
+      keep: document.getElementById(checkbox.id + "_keep"),
+      own: checkbox.getAttribute("data-sct-own") === "1",
+      parent: checkbox.getAttribute("data-sct-forced-by"),
+      only: checkbox.getAttribute("data-sct-forced-unless")
+    };
+  });
+  function sync(row) {
+    var forced = isChecked(row.parent) && !isChecked(row.only);
+    if (!row.checkbox.disabled) {
+      row.own = row.checkbox.checked;
+    }
+    row.checkbox.disabled = forced;
+    row.checkbox.checked = forced || row.own;
+    if (row.keep) {
+      row.keep.disabled = !(forced && row.own);
+    }
+  }
+  document.addEventListener("change", function(e) {
+    var name = e.target && e.target.name;
+    if (!name) {
+      return;
+    }
+    rows.forEach(function(row) {
+      if (name === row.parent || name === row.only) {
+        sync(row);
+      }
+    });
+  });
 });
