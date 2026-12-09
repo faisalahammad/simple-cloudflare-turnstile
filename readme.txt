@@ -4,7 +4,7 @@ Tags: cloudflare,turnstile,captcha,protect,spam
 Donate link: https://www.elliotsowersby.com/donate/
 Requires at least: 4.7
 Tested up to: 7.1
-Stable Tag: 1.44.8
+Stable Tag: 1.45.0
 License: GPLv3 or later.
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -211,7 +211,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= Version 1.45.0 =
+= Version 1.45.0 - 9th December 2026 =
 - New: Added a Breakdance integration. The new "Enable on all Breakdance Forms" option adds Turnstile to every Breakdance "Form Builder" form, and the Breakdance "Login Form", "Register Form" and "Forgot Password Form" elements can now be protected too.
 - New: Added a Tutor LMS integration. The Tutor LMS Pro social login (e.g. "Continue with Google") no longer fails the "WordPress Login" check, and new "Tutor LMS Login" and "Tutor LMS Register" options protect the Tutor LMS forms when the WordPress options are set to only enable on wp-login.php.
 - Tweak: The Ultimate Member login form is now always protected while the "WordPress Login" option is enabled (unless it is set to only enable on wp-login.php). Before, UM logins failed if the "UM Login Form" option was off, as the form had no widget.
