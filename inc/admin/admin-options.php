@@ -2465,7 +2465,7 @@ function cfturnstile_settings_page() {
 					array(
 						'name'    => __('Simple Wishlists', 'simple-cloudflare-turnstile'),
 						'desc'    => __('Customer wishlists and alerts', 'simple-cloudflare-turnstile'),
-						'url'     => 'https://relywp.com/plugins/wishlists-woocommerce/' . $sct_woo_utm,
+						'url'     => 'https://relywp.com/plugins/simple-wishlists-woocommerce/' . $sct_woo_utm,
 						'icon'    => 'dashicons-heart',
 						'plugins' => array('wishlists-woo/wishlists-woo.php', 'wishlists-woo-pro/wishlists-woo.php'),
 					),
