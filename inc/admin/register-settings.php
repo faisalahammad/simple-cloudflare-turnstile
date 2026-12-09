@@ -201,6 +201,12 @@ function cfturnstile_settings_list($all = false) {
             'cfturnstile_elementor_global_pages',
             'cfturnstile_elementor_global_scope',
         ),
+        'breakdance/plugin.php' => array(
+            'cfturnstile_breakdance',
+            'cfturnstile_breakdance_login',
+            'cfturnstile_breakdance_register',
+            'cfturnstile_breakdance_reset',
+        ),
         'mailpoet/mailpoet.php' => array(
             'cfturnstile_mailpoet',
         ),

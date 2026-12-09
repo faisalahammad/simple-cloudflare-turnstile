@@ -1816,7 +1816,75 @@ function cfturnstile_settings_page() {
 				array_push($not_installed, '<a href="https://elementor.com/features/form-builder/?utm_source=simplecloudflareturnstile" target="_blank">' . esc_html__('Elementor Forms', 'simple-cloudflare-turnstile') . '</a>');
 			}
 			?>
-	
+
+			<?php // Breakdance
+			if (cft_is_plugin_active('breakdance/plugin.php')) {
+				// Always on while the "WordPress Login" / "WordPress Register" options cover every form (see inc/integrations/other/breakdance.php).
+				$sct_breakdance_rows = array(
+					'cfturnstile_breakdance_login' => array(
+						'label'  => __('Breakdance Login Form', 'simple-cloudflare-turnstile'),
+						'own'    => (bool) get_option('cfturnstile_breakdance_login'),
+						'forced' => get_option('cfturnstile_login') && ! get_option('cfturnstile_login_only'),
+						'parent' => 'cfturnstile_login',
+						'only'   => 'cfturnstile_login_only',
+						'title'  => __('Always enabled while the "WordPress Login" option is enabled (unless it is set to only enable on wp-login.php).', 'simple-cloudflare-turnstile'),
+					),
+					'cfturnstile_breakdance_register' => array(
+						'label'  => __('Breakdance Register Form', 'simple-cloudflare-turnstile'),
+						'own'    => (bool) get_option('cfturnstile_breakdance_register'),
+						'forced' => get_option('cfturnstile_register') && ! get_option('cfturnstile_register_only'),
+						'parent' => 'cfturnstile_register',
+						'only'   => 'cfturnstile_register_only',
+						'title'  => __('Always enabled while the "WordPress Register" option is enabled (unless it is set to only enable on wp-login.php).', 'simple-cloudflare-turnstile'),
+					),
+				);
+				?>
+				<button type="button" class="sct-accordion"><?php echo esc_html__('Breakdance Forms', 'simple-cloudflare-turnstile'); ?></button>
+				<div class="sct-panel">
+
+					<table class="form-table" style="margin-top: -15px; margin-bottom: -10px;">
+
+						<tr valign="top">
+							<th scope="row">
+								<?php echo esc_html__('Enable on all Breakdance Forms', 'simple-cloudflare-turnstile'); ?>
+							</th>
+							<td><input type="checkbox" name="cfturnstile_breakdance" <?php if (get_option('cfturnstile_breakdance')) { ?>checked<?php } ?>></td>
+						</tr>
+
+					</table>
+
+					<?php echo esc_html__('When enabled, Turnstile will be added above the submit button, on ALL your forms created with the Breakdance "Form Builder" element.', 'simple-cloudflare-turnstile'); ?>
+
+					<p>
+						<?php echo esc_html__('The Breakdance "Login Form" and "Register Form" elements are protected by the "WordPress Login" and "WordPress Register" options. If those are set to only enable on wp-login.php, enable the options below to protect the Breakdance forms too.', 'simple-cloudflare-turnstile'); ?>
+					</p>
+
+					<table class="form-table" style="margin-top: -15px; margin-bottom: -10px;">
+						<?php foreach ($sct_breakdance_rows as $sct_name => $sct_row) { ?>
+						<tr valign="top">
+							<th scope="row"><?php echo esc_html($sct_row['label']); ?></th>
+							<td>
+								<input type="checkbox" name="<?php echo esc_attr($sct_name); ?>" id="<?php echo esc_attr($sct_name); ?>" <?php if ($sct_row['own'] || $sct_row['forced']) { ?>checked<?php } ?> <?php if ($sct_row['forced']) { ?>disabled<?php } ?>
+								data-sct-forced-by="<?php echo esc_attr($sct_row['parent']); ?>" data-sct-forced-unless="<?php echo esc_attr($sct_row['only']); ?>" data-sct-own="<?php echo $sct_row['own'] ? '1' : '0'; ?>"
+								title="<?php echo esc_attr($sct_row['title']); ?>">
+								<?php // A disabled checkbox isn't submitted, so keep its own setting while it is locked (kept in sync by js/admin-scripts.js). ?>
+								<input type="hidden" name="<?php echo esc_attr($sct_name); ?>" id="<?php echo esc_attr($sct_name); ?>_keep" value="on" <?php if (! ($sct_row['forced'] && $sct_row['own'])) { ?>disabled<?php } ?>>
+							</td>
+						</tr>
+						<?php } ?>
+						<tr valign="top">
+							<th scope="row"><?php echo esc_html__('Breakdance Forgot Password Form', 'simple-cloudflare-turnstile'); ?></th>
+							<td><input type="checkbox" name="cfturnstile_breakdance_reset" <?php if (get_option('cfturnstile_breakdance_reset')) { ?>checked<?php } ?>></td>
+						</tr>
+					</table>
+
+				</div>
+			<?php
+			} else {
+				array_push($not_installed, '<a href="https://breakdance.com/" target="_blank">' . esc_html__('Breakdance Forms', 'simple-cloudflare-turnstile') . '</a>');
+			}
+			?>
+
 			<?php // Mailchimp for WordPress
 			if (cft_is_plugin_active('mailchimp-for-wp/mailchimp-for-wp.php')) { ?>
 				<button type="button" class="sct-accordion"><?php echo esc_html__('MC4WP: Mailchimp for WordPress', 'simple-cloudflare-turnstile'); ?></button>
@@ -2395,11 +2463,11 @@ function cfturnstile_settings_page() {
 						'plugins' => array('simple-store-credit/simple-store-credit.php', 'relywp-store-credit-wallet/relywp-store-credit-wallet.php', 'relywp-store-credit-wallet-pro/relywp-store-credit-wallet.php'),
 					),
 					array(
-						'name'    => __('Tax Exemption', 'simple-cloudflare-turnstile'),
-						'desc'    => __('Tax-exempt customers', 'simple-cloudflare-turnstile'),
-						'url'     => 'https://relywp.com/plugins/tax-exemption-woocommerce/' . $sct_woo_utm,
-						'icon'    => 'dashicons-clipboard',
-						'plugins' => array('tax-exemption-woo/tax-exemption-woo.php', 'tax-exemption-woo-pro/tax-exemption-woo.php'),
+						'name'    => __('Simple Wishlists', 'simple-cloudflare-turnstile'),
+						'desc'    => __('Customer wishlists and alerts', 'simple-cloudflare-turnstile'),
+						'url'     => 'https://relywp.com/plugins/wishlists-woocommerce/' . $sct_woo_utm,
+						'icon'    => 'dashicons-heart',
+						'plugins' => array('wishlists-woo/wishlists-woo.php', 'wishlists-woo-pro/wishlists-woo.php'),
 					),
 				);
 				// Hide any the site already runs.

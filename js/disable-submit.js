@@ -86,6 +86,17 @@ function turnstileElementorCallback() {
         el.style.opacity = '1';
     });
 }
+/* Breakdance: only the forms whose widget has been solved */
+function turnstileBreakdanceCallback() {
+    document.querySelectorAll('.breakdance-form').forEach(function(form) {
+        var response = form.querySelector('.sct-breakdance input[name="cf-turnstile-response"]');
+        if (!response || !response.value) { return; }
+        form.querySelectorAll('.breakdance-form-button__submit').forEach(function(el) {
+            el.style.pointerEvents = 'auto';
+            el.style.opacity = '1';
+        });
+    });
+}
 /* Kadence */
 function turnstileKadenceCallback() {
     document.querySelectorAll('.kb-adv-form-submit-button, .kb-submit-field .kb-button, .kb-form-submit .kb-button, .kb-submit-field button[type="submit"], .kb-form-submit button[type="submit"]').forEach(function(el) {

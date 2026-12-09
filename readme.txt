@@ -51,6 +51,7 @@ You can currently enable Turnstile on the following forms:
 **Other Integrations**
 
 * Elementor Pro Forms
+* Breakdance Forms (Form Builder, Login, Register & Forgot Password)
 * Easy Digital Downloads Forms
 * Paid Memberships Pro Forms
 * Mailchimp for WordPress Forms
@@ -210,11 +211,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= Version 1.44.9 =
+= Version 1.45.0 =
+- New: Added a Breakdance integration. The new "Enable on all Breakdance Forms" option adds Turnstile to every Breakdance "Form Builder" form, and the Breakdance "Login Form", "Register Form" and "Forgot Password Form" elements can now be protected too.
 - New: Added a Tutor LMS integration. The Tutor LMS Pro social login (e.g. "Continue with Google") no longer fails the "WordPress Login" check, and new "Tutor LMS Login" and "Tutor LMS Register" options protect the Tutor LMS forms when the WordPress options are set to only enable on wp-login.php.
 - Tweak: The Ultimate Member login form is now always protected while the "WordPress Login" option is enabled (unless it is set to only enable on wp-login.php). Before, UM logins failed if the "UM Login Form" option was off, as the form had no widget.
 - Tweak: When the Turnstile check fails on the Ultimate Member login form, UM now shows "Please verify that you are human" instead of "Password is incorrect".
 - Tweak: Forminator forms now show "Please verify that you are human" when the Turnstile check fails, instead of Forminator's general "Your form is not valid" message.
+- Fix: Fixed the Breakdance "Login Form" and "Register Form" elements always failing with "Please verify that you are human" while the "WordPress Login" / "WordPress Register" options were enabled, as these forms had no Turnstile widget. They now show the widget, and the token is only checked once.
 - Fix: Fixed the WooCommerce login form showing "Please verify that you are human" after one wrong password when Wordfence Login Security is active. The widget is now reset after a failed Wordfence login request.
 - Fix: Fixed the Turnstile widget on Elementor forms (including Atomic forms) loading inside hidden containers, such as a mobile-only copy of a form, which caused error 600010 and could leave the visible form's submit button disabled. The widget now loads once the form is shown.
 - Fix: Fixed a solved widget on one classic Elementor form re-enabling the submit button on every Elementor form on the page.
