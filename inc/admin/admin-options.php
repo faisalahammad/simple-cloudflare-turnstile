@@ -2479,6 +2479,7 @@ function cfturnstile_settings_page() {
 					}
 					return true;
 				} );
+				
 				if ( ! empty( $sct_woo_plugins ) ) { ?>
 			<div class="sct-admin-promo sct-woo-promo">
 				<p class="sct-woo-promo-title"><?php echo esc_html__('More WooCommerce plugins from the developer:', 'simple-cloudflare-turnstile'); ?></p>
