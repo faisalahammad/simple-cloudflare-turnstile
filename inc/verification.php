@@ -6,13 +6,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Build a transient key from the Turnstile token in the current POST.
  *
+ * While the reCAPTCHA failsafe is in use there is no Turnstile token, so the posted reCAPTCHA response
+ * (also single-use) stands in for it. Without it, a check that already passed would verify the spent
+ * reCAPTCHA response a second time, and fail.
+ *
  * @param string $key   Verification key, e.g. 'cfturnstile_checkout_checked'.
- * @param string $token Optional. Explicit token value (e.g. from block checkout extensions data). Falls back to $_POST['cf-turnstile-response'].
+ * @param string $token Optional. Explicit token value (e.g. from block checkout extensions data). Falls back to $_POST['cf-turnstile-response'], then to the reCAPTCHA failsafe response.
  * @return string|false Transient key, or false if no token is present.
  */
 function cfturnstile_transient_key( $key, $token = '' ) {
 	if ( empty( $token ) ) {
 		$token = isset( $_POST['cf-turnstile-response'] ) ? sanitize_text_field( $_POST['cf-turnstile-response'] ) : '';
+	}
+	if ( empty( $token )
+		&& isset( $_POST['cfturnstile_failsafe'], $_POST['g-recaptcha-response'] )
+		&& 'recaptcha' === $_POST['cfturnstile_failsafe']
+		&& is_string( $_POST['g-recaptcha-response'] ) ) {
+		$recaptcha = sanitize_text_field( wp_unslash( $_POST['g-recaptcha-response'] ) );
+		if ( '' !== $recaptcha ) {
+			$token = 'recaptcha:' . $recaptcha;
+		}
 	}
 	if ( $token ) {
 		return 'cft_' . substr( md5( $key . '_t' . $token ), 0, 20 );

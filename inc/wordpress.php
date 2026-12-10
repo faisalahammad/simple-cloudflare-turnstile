@@ -99,6 +99,12 @@ if(get_option('cfturnstile_login')) {
 		} else {
 			if (isset($user->ID)) {
 				cfturnstile_set_verified( 'cfturnstile_login_checked_' . $user->ID, '', 300 );
+				/**
+				 * Fires when the WordPress login check has verified Turnstile for a correct username and password.
+				 *
+				 * @param WP_User $user The user whose credentials were checked.
+				 */
+				do_action( 'cfturnstile_wp_login_verified', $user );
 			}
 		}
 		

@@ -50,6 +50,13 @@ function cfturnstile_um_check( $args, $form_data = array() ) {
     return;
   }
 
+  // The Wordfence login check that ran just before this form was sent already verified this token (once only).
+  if ( $is_login && cfturnstile_um_consume_wordfence_preflight( $args ) ) {
+    $GLOBALS['cfturnstile_um_login_passed'] = true;
+    $GLOBALS['cfturnstile_um_login_verified'] = true;
+    return;
+  }
+
   // Check
   if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
     $check = cfturnstile_check('', 'ultimate-member');
@@ -107,6 +114,50 @@ function cfturnstile_um_is_login_context( $form_data = array() ) {
     return false;
   }
 
+  return true;
+}
+
+/*
+ * Wordfence Login Security preflight (e.g. "JDITC Add Wordfence 2FA to Ultimate Member").
+ * The UM login form first sends the credentials and Turnstile response to wordfence_ls_authenticate,
+ * where the WordPress login check spends the response, then submits the UM form with the same one.
+ * Once that preflight has verified it with a correct password, the UM login check accepts it once more,
+ * for that account only. The first UM submission uses it up, whether or not the login then succeeds.
+ */
+add_action( 'cfturnstile_wp_login_verified', 'cfturnstile_um_store_wordfence_preflight' );
+function cfturnstile_um_store_wordfence_preflight( $user ) {
+  if ( ! cfturnstile_um_login_enabled() || ! ( doing_action( 'wp_ajax_nopriv_wordfence_ls_authenticate' ) || doing_action( 'wp_ajax_wordfence_ls_authenticate' ) ) ) {
+    return;
+  }
+  $key = cfturnstile_transient_key( 'cfturnstile_um_wordfence_preflight_' . $user->ID );
+  if ( $key ) {
+    set_transient( $key, 1, 5 * MINUTE_IN_SECONDS ); // As long as a Turnstile token is valid.
+  }
+}
+
+function cfturnstile_um_consume_wordfence_preflight( $submitted_data ) {
+  if ( ! class_exists( '\WordfenceLS\Controller_WordfenceLS' ) || ! is_array( $submitted_data ) ) {
+    return false;
+  }
+  // The account, found from the same fields UM's own login check uses.
+  $user = false;
+  foreach ( array( 'username', 'user_email', 'user_login' ) as $field ) {
+    if ( isset( $submitted_data[ $field ] ) ) {
+      $login = $submitted_data[ $field ];
+      if ( is_string( $login ) && '' !== $login ) {
+        $user = get_user_by( is_email( $login ) ? 'email' : 'login', $login );
+      }
+      break;
+    }
+  }
+  $key = $user ? cfturnstile_transient_key( 'cfturnstile_um_wordfence_preflight_' . $user->ID ) : false;
+  // get_transient() first, as it refuses an expired pass that delete_transient() alone would still remove.
+  // Only the request whose delete removes it gets through, so submissions sent together can't share it.
+  return $key && get_transient( $key ) && delete_transient( $key );
+}
+
+// For add-ons such as the one above to check with function_exists() before reusing the preflight's response.
+function cfturnstile_um_wordfence_preflight_supported() {
   return true;
 }
 
