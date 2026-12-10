@@ -15,6 +15,49 @@ function cfturnstile_field_wpuf() {
 */
 if(get_option('cfturnstile_login')) {
     add_action('wpuf_login_form_bottom','cfturnstile_field_wpuf');
+    add_filter('wpuf_process_login_errors', 'cfturnstile_wpuf_hold_recaptcha_response', 999);
+    add_filter('wpuf_login_credentials', 'cfturnstile_wpuf_restore_recaptcha_response', 0);
+}
+
+/**
+ * Login with the reCAPTCHA failsafe: keep the reCAPTCHA response away from WP User Frontend's own check.
+ *
+ * WP User Frontend's login handler verifies any posted "g-recaptcha-response" with its own reCAPTCHA keys, even
+ * while its own login reCAPTCHA is off, and stops the request before the WordPress login check runs. The response
+ * is set aside here (this filter runs before that check) and put back right before wp_signon(), where the
+ * WordPress login check verifies it as usual.
+ *
+ * @param WP_Error $validation_error Errors collected by WP User Frontend so far. Returned unchanged.
+ * @return WP_Error
+ */
+function cfturnstile_wpuf_hold_recaptcha_response( $validation_error ) {
+    if (
+        isset( $_POST['cfturnstile_failsafe'], $_POST['g-recaptcha-response'] )
+        && 'recaptcha' === $_POST['cfturnstile_failsafe']
+        && is_string( $_POST['g-recaptcha-response'] )
+        && get_option('cfturnstile_failover')
+        && 'recaptcha' === get_option('cfturnstile_failsafe_type', 'allow')
+        && function_exists('wpuf_get_option')
+        && 'on' !== wpuf_get_option( 'login_form_recaptcha', 'wpuf_profile', 'off' ) // Its own login reCAPTCHA is on: that check is wanted.
+    ) {
+        $GLOBALS['cfturnstile_wpuf_recaptcha_response'] = $_POST['g-recaptcha-response'];
+        unset( $_POST['g-recaptcha-response'] );
+    }
+    return $validation_error;
+}
+
+/**
+ * Put the reCAPTCHA failsafe response back, right before WP User Frontend calls wp_signon().
+ *
+ * @param array $credentials The login credentials. Returned unchanged.
+ * @return array
+ */
+function cfturnstile_wpuf_restore_recaptcha_response( $credentials ) {
+    if ( isset( $GLOBALS['cfturnstile_wpuf_recaptcha_response'] ) ) {
+        $_POST['g-recaptcha-response'] = $GLOBALS['cfturnstile_wpuf_recaptcha_response'];
+        unset( $GLOBALS['cfturnstile_wpuf_recaptcha_response'] );
+    }
+    return $credentials;
 }
 
 /*

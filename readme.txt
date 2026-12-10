@@ -212,12 +212,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 = Version 1.45.1 - 10th December 2026 =
-- Security: Fixed submitted values being able to run shortcodes when a Jetpack form was shown again after a failed Turnstile check. Thanks to sec0x1 and Patchstack.
 - Fix: Fixed social logins that create the WooCommerce customer when the visitor returns from Google, Facebook etc. failing for new customers while the "WooCommerce Registration" option was enabled. Existing customers could still log in. The WooCommerce registration check now skips GET requests, as the WooCommerce registration form is always sent as a POST. GET requests that have the email being registered in the URL are still checked.
-- Dev: Added the "cfturnstile_woo_register_checks" filter, to skip the WooCommerce registration check for other plugins that create customers without a form, such as a social login over AJAX.
 - Fix: Ultimate Member login forms that check the password with Wordfence Login Security first (e.g. "JDITC Add Wordfence 2FA to Ultimate Member") can now send the same Turnstile response with the form afterwards, so visitors only need one challenge. When that Wordfence check passes with a correct password, the Ultimate Member login accepts the response it verified once, for the same account only, within 5 minutes. A wrong password or 2FA code uses it up.
 - Fix: With the reCAPTCHA failsafe in use, a reCAPTCHA response that already passed is now remembered in the same way as a Turnstile token. This fixes logins on wp-login.php with Wordfence 2FA failing while Cloudflare was unreachable, as the response was verified a second time when the form was sent.
+- Fix: Fixed the WP User Frontend login form failing while Cloudflare was unreachable and the reCAPTCHA failsafe was shown. WP User Frontend checked the reCAPTCHA response with its own reCAPTCHA keys and stopped the login, often with a blank page saying "To use reCAPTCHA you must get an API key".
+- Dev: Added the "cfturnstile_woo_register_checks" filter, to skip the WooCommerce registration check for other plugins that create customers without a form, such as a social login over AJAX.
 - Dev: Added the "cfturnstile_wp_login_verified" action, run when the WordPress login check passes for a correct username and password, and the "cfturnstile_um_wordfence_preflight_supported()" function, which add-ons can check with function_exists() before reusing the response.
+- Security: Fixed submitted values being able to run shortcodes when a Jetpack form was shown again after a failed Turnstile check. Thanks to sec0x1 and Patchstack.
 
 = Version 1.45.0 - 9th December 2026 =
 - New: Added a Breakdance integration. The new "Enable on all Breakdance Forms" option adds Turnstile to every Breakdance "Form Builder" form, and the Breakdance "Login Form", "Register Form" and "Forgot Password Form" elements can now be protected too.
