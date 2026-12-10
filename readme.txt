@@ -212,6 +212,7 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 = Version 1.45.1 - 10th December 2026 =
+- Security: Fixed submitted values being able to run shortcodes when a Jetpack form was shown again after a failed Turnstile check. Thanks to sec0x1 and Patchstack.
 - Fix: Fixed social logins that create the WooCommerce customer when the visitor returns from Google, Facebook etc. failing for new customers while the "WooCommerce Registration" option was enabled. Existing customers could still log in. The WooCommerce registration check now skips GET requests, as the WooCommerce registration form is always sent as a POST. GET requests that have the email being registered in the URL are still checked.
 - Dev: Added the "cfturnstile_woo_register_checks" filter, to skip the WooCommerce registration check for other plugins that create customers without a form, such as a social login over AJAX.
 - Fix: Ultimate Member login forms that check the password with Wordfence Login Security first (e.g. "JDITC Add Wordfence 2FA to Ultimate Member") can now send the same Turnstile response with the form afterwards, so visitors only need one challenge. When that Wordfence check passes with a correct password, the Ultimate Member login accepts the response it verified once, for the same account only, within 5 minutes. A wrong password or 2FA code uses it up.

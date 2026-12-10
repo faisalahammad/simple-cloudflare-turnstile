@@ -61,34 +61,56 @@ if (get_option("cfturnstile_jetpack")) {
                     esc_html($error_message) .
                     "</div>";
                 
-                // Persist field values.
-                $dom = new DOMDocument();
-                @$dom->loadHTML($format_html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
-                $inputs = $dom->getElementsByTagName('input');
-
-                foreach ($inputs as $input) {
-                    $name = $input->getAttribute('name');
-                    if (isset($_POST[$name])) {
-                        $input->setAttribute('value', esc_attr($_POST[$name]));
-                    }
-                }
-
-                $textareas = $dom->getElementsByTagName('textarea');
-                foreach ($textareas as $textarea) {
-                    $name = $textarea->getAttribute('name');
-                    if (isset($_POST[$name])) {
-                        $textarea->nodeValue = esc_html($_POST[$name]);
-                    }
-                }
-
-                // Return the modified HTML.
-                return $error_html . $dom->saveHTML();
+                // Jetpack fills the fields with the submitted values itself. This form
+                // then goes through do_shortcode() with the rest of the post content, so
+                // make sure nothing the visitor submitted can run as a shortcode.
+                return $error_html . cfturnstile_jetpack_escape_shortcodes($format_html);
             });
 
             // Return a custom error to abort the form process submission.
             return new WP_Error("captcha_failed", $error_message);
         }
         return $default || !$success;
+    }
+
+    /**
+     * Encode the square brackets in a re-rendered Jetpack form, so that submitted
+     * values shown in it again (field values, textarea text, data attributes) can
+     * not run as shortcodes when WordPress runs do_shortcode() on the content.
+     *
+     * Browsers decode the entities in attributes and text, so the form looks and
+     * works the same. Scripts, styles, comments and CDATA are left as they are,
+     * because entities are not decoded there.
+     *
+     * The zero-padded entities are the ones do_shortcode() itself uses to protect
+     * brackets, and it never turns them back into "[" or "]".
+     *
+     * @param string $html The form HTML.
+     * @return string
+     */
+    function cfturnstile_jetpack_escape_shortcodes($html)
+    {
+        $html = (string) $html;
+        if (strpos($html, '[') === false && strpos($html, ']') === false) {
+            return $html;
+        }
+        $encode = array('[' => '&#091;', ']' => '&#093;');
+        $parts = preg_split(
+            '#(<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<!--.*?-->|<!\[CDATA\[.*?\]\]>)#is',
+            $html,
+            -1,
+            PREG_SPLIT_DELIM_CAPTURE
+        );
+        if (!is_array($parts)) {
+            // The split failed, so encode everything rather than leave a bracket in.
+            return strtr($html, $encode);
+        }
+        foreach ($parts as $i => $part) {
+            if ($i % 2 === 0) {
+                $parts[$i] = strtr($part, $encode);
+            }
+        }
+        return implode('', $parts);
     }
 
 }
